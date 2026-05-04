@@ -288,10 +288,10 @@ def sidebar():
         st.markdown("<div style='margin:.75rem 0'></div>", unsafe_allow_html=True)
 
         # ── Local Tracker Fallback ─────────────────────────────────────────
-        st.markdown("**Claims Tracker (local fallback)**", help="Optional. Upload the Claims Tracker Excel if Google Sheets is not accessible.")
+        st.markdown("**Claims Tracker (local fallback)**", help="Optional. Upload the Claims Tracker file if Google Sheets is not accessible. Supports .xlsx, .xls, and .csv.")
         tracker_file = st.file_uploader(
-            "Claims Tracker (.xlsx)",
-            type=["xlsx", "xls"],
+            "Claims Tracker (.xlsx / .csv)",
+            type=["xlsx", "xls", "csv"],
             key="tracker_file",
             label_visibility="collapsed",
         )
@@ -445,10 +445,10 @@ def main():
         st.markdown("### 📁 Bank Statement")
         bank_file = st.file_uploader(
             "Upload Bank Statement",
-            type=["xlsx", "xls"],
+            type=["xlsx", "xls", "csv"],
             key="bank_file",
             label_visibility="collapsed",
-            help="Bank of Baroda Excel export (.xls or .xlsx)",
+            help="Upload your bank statement — .xls, .xlsx, or .csv. CSV files from any bank are supported as long as columns are labelled (Date, Narration/Description, Credit/Deposit).",
         )
         if bank_file:
             st.success(f"✓ {bank_file.name}  ({bank_file.size / 1024:.1f} KB)", icon="📄")
@@ -488,7 +488,7 @@ def main():
         <div style='text-align:center;padding:3rem 0;color:#3A4060'>
           <div style='font-size:3rem;margin-bottom:.5rem'>📂</div>
           <div style='font-family:"DM Serif Display",serif;font-size:1.2rem;color:#4A5080'>Upload a bank statement to get started</div>
-          <div style='font-size:.8rem;margin-top:.4rem'>Supported: Bank of Baroda .xls / .xlsx export</div>
+          <div style='font-size:.8rem;margin-top:.4rem'>Supported: .xls, .xlsx (any bank), .csv (with labelled headers)</div>
         </div>""", unsafe_allow_html=True)
         return
 
@@ -515,7 +515,13 @@ def main():
         tracker_excel_path = ""
         if cfg["tracker_file"]:
             import tempfile, os
-            suffix = ".xlsx" if cfg["tracker_file"].name.endswith("xlsx") else ".xls"
+            fname = cfg["tracker_file"].name.lower()
+            if fname.endswith(".csv"):
+                suffix = ".csv"
+            elif fname.endswith(".xlsx"):
+                suffix = ".xlsx"
+            else:
+                suffix = ".xls"
             with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
                 tmp.write(cfg["tracker_file"].read())
                 tracker_excel_path = tmp.name

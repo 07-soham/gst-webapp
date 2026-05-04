@@ -82,9 +82,12 @@ def run_reconciliation(
             tracker_error = str(e)
 
     if not claim_map and not vehicle_map and tracker_excel_path:
-        from invoice_mapper import load_tracker_from_excel
+        from invoice_mapper import load_tracker_from_excel, load_tracker_from_csv
         try:
-            claim_map, vehicle_map = load_tracker_from_excel(tracker_excel_path, tracker_sheet)
+            if tracker_excel_path.lower().endswith(".csv"):
+                claim_map, vehicle_map = load_tracker_from_csv(tracker_excel_path)
+            else:
+                claim_map, vehicle_map = load_tracker_from_excel(tracker_excel_path, tracker_sheet)
         except Exception as e:
             tracker_error = f"Local tracker also failed: {e}"
 

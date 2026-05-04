@@ -62,6 +62,19 @@ def load_tracker_from_excel(path: str, sheet_name: str) -> Tuple[Dict, Dict]:
     return build_lookup_dicts(df_raw)
 
 
+def load_tracker_from_csv(path: str) -> Tuple[Dict, Dict]:
+    df_raw = None
+    for encoding in ("utf-8-sig", "utf-8", "latin-1", "cp1252"):
+        try:
+            df_raw = pd.read_csv(path, header=None, dtype=str, encoding=encoding)
+            break
+        except (UnicodeDecodeError, pd.errors.ParserError):
+            continue
+    if df_raw is None:
+        raise ValueError("Cannot decode CSV tracker file. Please save it as UTF-8.")
+    return build_lookup_dicts(df_raw)
+
+
 def load_tracker_from_gsheet(client, sheet_id: str, tab_name: str) -> Tuple[Dict, Dict]:
     wb = client.open_by_key(sheet_id)
     ws = wb.worksheet(tab_name)
